@@ -1,0 +1,36 @@
+services:
+  mongo1:
+    image: mongo:7
+    container_name: mongo1
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports: ["27017:27017"]
+    volumes:
+      - mongo1_data:/data/db
+      - ./scripts:/scripts:ro
+      - ./data:/import:ro
+    networks: [mongo-cluster-net]
+
+  mongo2:
+    image: mongo:7
+    container_name: mongo2
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports: ["27018:27017"]
+    volumes: ["mongo2_data:/data/db"]
+    networks: [mongo-cluster-net]
+
+  mongo3:
+    image: mongo:7
+    container_name: mongo3
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports: ["27019:27017"]
+    volumes: ["mongo3_data:/data/db"]
+    networks: [mongo-cluster-net]
+
+networks:
+  mongo-cluster-net:
+    driver: bridge
+
+volumes:
+  mongo1_data:
+  mongo2_data:
+  mongo3_data:
