@@ -26,6 +26,13 @@ services:
     volumes: ["mongo3_data:/data/db"]
     networks: [mongo-cluster-net]
 
+  dashboard:
+    build: ./dashboard
+    container_name: mongo-dashboard
+    ports: ["3000:3000"]
+    depends_on: [mongo1, mongo2, mongo3]
+    networks: [mongo-cluster-net]  
+
 networks:
   mongo-cluster-net:
     driver: bridge

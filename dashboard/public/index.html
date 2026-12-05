@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard KPI - MongoDB Replica Set</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
+    h1 { text-align: center; color: #2c3e50; }
+    .kpi-cards { display: flex; gap: 20px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+    .card { background: white; padding: 20px 30px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); text-align: center; min-width: 200px; }
+    .card h2 { margin: 0; font-size: 2.2em; color: #27ae60; }
+    .card p { margin: 5px 0 0; color: #7f8c8d; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; max-width: 1200px; margin: auto; }
+    .chart-box { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; }
+    th { background: #f8f9fa; }
+  </style>
+</head>
+<body>
+  <h1>Tableau de Bord Analytique - Entreprises (MongoDB rs0)</h1>
+
+  <div class="kpi-cards">
+    <div class="card">
+      <h2 id="total-companies">...</h2>
+      <p>Total Entreprises</p>
+    </div>
+    <div class="card">
+      <h2 id="blog-percent">...</h2>
+      <p>Entreprises avec Blog</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="chart-box">
+      <h3>Distribution par Secteur (Top 10)</h3>
+      <canvas id="sectorChart"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Moyenne d'Employés par Secteur (Top 10)</h3>
+      <canvas id="empChart"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Répartition Géographique (Top 10 Pays)</h3>
+      <canvas id="geoChart"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Top 5 Entreprises par Effectif</h3>
+      <table>
+        <thead><tr><th>Entreprise</th><th>Secteur</th><th>Employés</th></tr></thead>
+        <tbody id="top5-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    fetch('/api/kpis')
+      .then(res => res.json())
+      .then(data => {
+        // 1. Volume global & 5. Blog
+        document.getElementById('total-companies').textContent = data.totalCompanies;
+        document.getElementById('blog-percent').textContent = data.blogStats.blogPercent + '%';
+
+        // 2. Secteurs
+        new Chart(document.getElementById('sectorChart'), {
+          type: 'bar',
+          data: {
+            labels: data.sectors.map(s => s._id),
+            datasets: [{ label: 'Nombre d\'entreprises', data: data.sectors.map(s => s.count), backgroundColor: '#3498db' }]
+          }
+        });
+
+        // 3. Moyenne employés
+        new Chart(document.getElementById('empChart'), {
+          type: 'bar',
+          data: {
+            labels: data.avgEmployees.map(e => e._id),
+            datasets: [{ label: 'Moyenne employés', data: data.avgEmployees.map(e => Math.round(e.avgEmp)), backgroundColor: '#9b59b6' }]
+          }
+        });
+
+        // 6. Géographie
+        new Chart(document.getElementById('geoChart'), {
+          type: 'doughnut',
+          data: {
+            labels: data.geo.map(g => g._id),
+            datasets: [{ data: data.geo.map(g => g.count), backgroundColor: ['#1abc9c','#2ecc71','#3498db','#9b59b6','#34495e','#f1c40f','#e67e22','#e74c3c','#95a5a6','#16a085'] }]
+          }
+        });
+
+        // 4. Top 5
+        const tbody = document.getElementById('top5-table');
+        data.top5.forEach(c => {
+          tbody.innerHTML += `<tr><td>${c.name}</td><td>${c.category_code || '-'}</td><td>${c.number_of_employees}</td></tr>`;
+        });
+      })
+      .catch(err => console.error('Erreur chargement KPIs:', err));
+  </script>
+</body>
+</html>
