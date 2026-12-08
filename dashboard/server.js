@@ -1,6 +1,7 @@
-const express = require('express');
-const { MongoClient } = require('mongodb');
-const path = require('path');
+// Récupère les informations dans MongoDB
+const express = require('express');  // permet de créer un serveur web.
+const { MongoClient } = require('mongodb'); // permet à JavaScript de se connecter à MongoDB.
+const path = require('path'); // permet de manipuler les chemins des fichiers et dossiers
 
 const app = express();
 const PORT = 3000;
@@ -14,8 +15,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 let db;
 
 // Connexion à MongoDB
-MongoClient.connect(MONGO_URI)
-  .then(client => {
+MongoClient.connect(MONGO_URI) // essaie de se connecter au Replica Set
+  .then(client => {  // est exécuté si la connexion réussit.
     console.log("Connecté au Replica Set MongoDB !");
     db = client.db(DB_NAME);
   })
@@ -23,6 +24,9 @@ MongoClient.connect(MONGO_URI)
 
 // Route API qui renvoie les 6 KPIs
 app.get('/api/kpis', async (req, res) => {
+    // async: la fonction peut attendre des opérations asynchrones, par exemple les requêtes MongoDB.
+    // req: représente la demande reçue.
+    // res: représente la réponse que le serveur doit envoyer.
   try {
     if (!db) return res.status(500).json({ error: "Base non prête" });
     const companies = db.collection('companies');

@@ -1,7 +1,4 @@
-// ============================================================================
-// PROJET : Haute Disponibilité et Analyse de Données d'Entreprises (MongoDB)
-// Base : entreprises | Collection : companies
-// Script des 19 requêtes analytiques (Personne B)
+// Script des 19 requêtes analytiques 
 // ============================================================================
 
 const dbEntreprises = db.getSiblingDB("entreprises");
@@ -9,7 +6,7 @@ const companies = dbEntreprises.companies;
 
 // ----------------------------------------------------------------------------
 // 1. Lister l'ensemble des noms d'entreprises présents dans la base.
-// ----------------------------------------------------------------------------
+
 print("--- Requête 1 : Noms des entreprises (aperçu 20 premiers) ---");
 const q1 = companies.find(
   { name: { $exists: true, $ne: null, $ne: "" } },
@@ -19,14 +16,14 @@ printjson(q1.limit(20).toArray());
 
 // ----------------------------------------------------------------------------
 // 2. Calculer le nombre total d'entreprises répertoriées dans la collection.
-// ----------------------------------------------------------------------------
+
 print("--- Requête 2 : Nombre total d'entreprises ---");
 const q2 = companies.countDocuments({});
 printjson({ total_entreprises: q2 });
 
 // ----------------------------------------------------------------------------
 // 3. Afficher les informations complètes des entreprises fondées après une année donnée (ex. 2010).
-// ----------------------------------------------------------------------------
+
 print("--- Requête 3 : Entreprises fondées après 2010 (aperçu 10 premières) ---");
 const anneeCible = 2010;
 const q3 = companies.find({ founded_year: { $gt: anneeCible } });
@@ -34,7 +31,8 @@ printjson(q3.limit(10).toArray());
 
 // ----------------------------------------------------------------------------
 // 4. Identifier les entreprises disposant d'une URL de blog renseignée et non nulle.
-// ----------------------------------------------------------------------------
+// étudier leur présence digitale
+
 print("--- Requête 4 : Entreprises avec blog_url renseignée ---");
 const q4 = companies.find(
   {
@@ -46,7 +44,7 @@ printjson(q4.limit(15).toArray());
 
 // ----------------------------------------------------------------------------
 // 5. Compter et classer le nombre d'entreprises par secteur d'activité (category_code).
-// ----------------------------------------------------------------------------
+
 print("--- Requête 5 : Classement par secteur d'activité (category_code) ---");
 const q5 = companies.aggregate([
   {
@@ -75,7 +73,7 @@ printjson(q5.toArray());
 
 // ----------------------------------------------------------------------------
 // 6. Filtrer les entreprises implantées dans une ville ou un pays cible (ex. "San Francisco" ou "USA").
-// ----------------------------------------------------------------------------
+
 print("--- Requête 6 : Entreprises à San Francisco ou USA ---");
 const q6 = companies.find(
   {
@@ -90,7 +88,7 @@ printjson(q6.limit(15).toArray());
 
 // ----------------------------------------------------------------------------
 // 7. Lister les entreprises dont l'effectif dépasse un seuil minimal (ex. plus de 500 employés).
-// ----------------------------------------------------------------------------
+// Les résultats sont triés par effectif décroissant et les 15 premières entreprises sont affichées.
 print("--- Requête 7 : Entreprises avec plus de 500 employés ---");
 const seuilEmployes = 500;
 const q7 = companies
@@ -103,7 +101,7 @@ printjson(q7.limit(15).toArray());
 
 // ----------------------------------------------------------------------------
 // 8. Extraire les entreprises disposant de plusieurs fondateurs actifs (via le tableau relationships).
-// ----------------------------------------------------------------------------
+// Identifier les entreprises qui ont obtenu des financements
 print("--- Requête 8 : Entreprises avec plusieurs fondateurs actifs ---");
 const q8 = companies.aggregate([
   {
@@ -167,7 +165,7 @@ printjson(q8.toArray());
 // ----------------------------------------------------------------------------
 // 9. Identifier toutes les entreprises ayant réussi une levée de fonds
 //    (champ total_money_raised non nul et distinct de $0).
-// ----------------------------------------------------------------------------
+
 print("--- Requête 9 : Entreprises ayant levé des fonds (distinct de $0) ---");
 const q9 = companies.find(
   {
@@ -183,7 +181,7 @@ printjson(q9.limit(15).toArray());
 
 // ----------------------------------------------------------------------------
 // 10. Lister les entreprises disposant de concurrents déclarés dans le tableau competitions.
-// ----------------------------------------------------------------------------
+
 print("--- Requête 10 : Entreprises ayant des concurrents (competitions non vide) ---");
 const q10 = companies.find(
   {
@@ -195,7 +193,7 @@ printjson(q10.limit(15).toArray());
 
 // ----------------------------------------------------------------------------
 // 11. Consulter l'historique des jalons clés (milestones) atteints par une entreprise précise (ex. "Zoho").
-// ----------------------------------------------------------------------------
+
 print("--- Requête 11 : Milestones de l'entreprise 'Zoho' ---");
 const entrepriseCible = "Zoho";
 const q11 = companies.find(
@@ -206,7 +204,7 @@ printjson(q11.toArray());
 
 // ----------------------------------------------------------------------------
 // 12. Calculer la distribution du nombre d'entreprises créées par année de fondation.
-// ----------------------------------------------------------------------------
+
 print("--- Requête 12 : Distribution par année de fondation ---");
 const q12 = companies.aggregate([
   {
@@ -236,7 +234,7 @@ printjson(q12.toArray());
 // ----------------------------------------------------------------------------
 // 13. Calculer la moyenne du nombre d'employés par catégorie (category_code)
 //     via le pipeline d'agrégation.
-// ----------------------------------------------------------------------------
+
 print("--- Requête 13 : Moyenne d'employés par catégorie ---");
 const q13 = companies.aggregate([
   {
@@ -270,7 +268,7 @@ printjson(q13.toArray());
 
 // ----------------------------------------------------------------------------
 // 14. Extraire les entreprises ayant réalisé plus d'une acquisition (champ acquisitions).
-// ----------------------------------------------------------------------------
+
 print("--- Requête 14 : Entreprises ayant réalisé plus d'une acquisition ---");
 const q14 = companies.aggregate([
   {
@@ -295,8 +293,8 @@ printjson(q14.toArray());
 
 // ----------------------------------------------------------------------------
 // 15. Repérer les entreprises dont le cumul de financements levés dépasse un montant critique
-//     (ex. 10 millions USD).
-// ----------------------------------------------------------------------------
+//     (ex. Entreprises ayant levé plus de 10 millions USD).
+
 print("--- Requête 15 : Entreprises avec financements > 10M USD (via funding_rounds) ---");
 const seuilFinancement = 10000000; // 10 millions USD
 const q15 = companies.aggregate([
@@ -339,7 +337,7 @@ printjson(q15.toArray());
 // ----------------------------------------------------------------------------
 // 16. Extraire la liste nominative des collaborateurs et leurs fonctions associées
 //     pour une entreprise donnée (tableau relationships).
-// ----------------------------------------------------------------------------
+
 print("--- Requête 16 : Collaborateurs et fonctions pour 'AdventNet' ---");
 const entrepriseCollaborateurs = "AdventNet";
 const q16 = companies.aggregate([
@@ -367,7 +365,7 @@ printjson(q16.toArray());
 // ----------------------------------------------------------------------------
 // 17. Identifier les entreprises possédant au moins un produit commercialisé
 //     répertorié dans le champ products.
-// ----------------------------------------------------------------------------
+
 print("--- Requête 17 : Entreprises avec au moins un produit (products non vide) ---");
 const q17 = companies.find(
   {
@@ -380,7 +378,7 @@ printjson(q17.limit(15).toArray());
 // ----------------------------------------------------------------------------
 // 18. Retrouver les entreprises ayant franchi un événement marquant (milestone)
 //     au cours d'une année spécifique (ex. en 2008).
-// ----------------------------------------------------------------------------
+
 print("--- Requête 18 : Entreprises avec un milestone en 2008 ---");
 const anneeMilestone = 2008;
 const q18 = companies.find(
@@ -394,7 +392,7 @@ printjson(q18.limit(15).toArray());
 // ----------------------------------------------------------------------------
 // 19. Rédiger une requête de nettoyage ou d'audit des données
 //     (identification des valeurs manquantes, types erronés ou doublons).
-// ----------------------------------------------------------------------------
+
 print("--- Requête 19 : Audit qualité des données (valeurs manquantes, types, doublons) ---");
 
 // 19a. Audit des valeurs manquantes ou types erronés (ex. founded_year non numérique ou hors plage)
