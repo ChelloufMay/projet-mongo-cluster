@@ -9,8 +9,16 @@ const companies = dbEntreprises.companies;
 
 print("--- Requête 1 : Noms des entreprises (aperçu 20 premiers) ---");
 const q1 = companies.find(
-  { name: { $exists: true, $ne: null, $ne: "" } },
-  { _id: 0, name: 1 }
+  {
+    name: {
+      $exists: true,
+      $nin: [null, ""]
+    }
+  },
+  {
+    _id: 0,
+    name: 1
+  }
 );
 printjson(q1.limit(20).toArray());
 
@@ -36,9 +44,16 @@ printjson(q3.limit(10).toArray());
 print("--- Requête 4 : Entreprises avec blog_url renseignée ---");
 const q4 = companies.find(
   {
-    blog_url: { $exists: true, $ne: null, $ne: "" }
+    blog_url: {
+      $exists: true,
+      $nin: [null, ""]
+    }
   },
-  { _id: 0, name: 1, blog_url: 1 }
+  {
+    _id: 0,
+    name: 1,
+    blog_url: 1
+  }
 );
 printjson(q4.limit(15).toArray());
 
@@ -49,7 +64,10 @@ print("--- Requête 5 : Classement par secteur d'activité (category_code) ---")
 const q5 = companies.aggregate([
   {
     $match: {
-      category_code: { $exists: true, $ne: null, $ne: "" }
+        category_code: {
+            $exists: true,
+            $nin: [null, ""]
+        }
     }
   },
   {
@@ -239,8 +257,13 @@ print("--- Requête 13 : Moyenne d'employés par catégorie ---");
 const q13 = companies.aggregate([
   {
     $match: {
-      category_code: { $exists: true, $ne: null, $ne: "" },
-      number_of_employees: { $type: "number", $ne: null }
+        category_code: {
+            $exists: true,
+            $nin: [null, ""]
+        },
+        number_of_employees: {
+            $type: "number"
+        }
     }
   },
   {
@@ -437,7 +460,7 @@ printjson(q19_audit_champs.toArray());
 // 19b. Détection des doublons potentiels sur le champ `name`
 const q19_doublons = companies.aggregate([
   {
-    $match: { name: { $ne: null, $ne: "" } }
+    $match: { name: { $exists: true, $nin: [null, ""] } }
   },
   {
     $group: {
