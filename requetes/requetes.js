@@ -1,9 +1,3 @@
-// ============================================================================
-// PROJET : Haute Disponibilité et Analyse de Données d'Entreprises (MongoDB)
-// Base : entreprises | Collection : companies
-// Script des 19 requêtes analytiques (Personne B)
-// ============================================================================
-
 const dbEntreprises = db.getSiblingDB("entreprises");
 const companies = dbEntreprises.companies;
 
